@@ -1,0 +1,21 @@
+/* Print style — layout sesuai DP3 FIKOM UPDM 2025 */
+@media print {
+  @page { size: A4; margin: 2cm 2cm 2cm 2.5cm; }
+  body { font-family: 'Times New Roman', Times, serif !important; font-size: 11pt; color: #000; background: #fff; }
+  .sidebar, .topbar, .page-header .actions, .no-print, .table-toolbar { display: none !important; }
+  .main { padding: 0; }
+  .print-area { display: block !important; }
+  a { color: #000; text-decoration: none; }
+}
+
+.print-area { display: none; }
+.print-header-bar {
+  background: #1a4d80 !important; color: #fff !important;
+  padding: 6px 10px; text-align: center; font-weight: bold;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.print-table { width: 100%; border-collapse: collapse; }
+.print-table td { padding: 4px 6px; vertical-align: top; }
+.print-section-title { background: #dbe9f5 !important; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.print-signature { margin-top: 30px; text-align: center; }
+.print-small { font-size: 9pt; }
