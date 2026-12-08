@@ -50,28 +50,85 @@ const ROLES = {
   ]}
 };
 
-/* ============= INIT ============= */
+
+/* ============= INIT — FIXED ============= */
 (async function init() {
+
   // Theme
   const theme = localStorage.getItem('dp3_theme') || 'light';
   document.documentElement.setAttribute('data-theme', theme);
 
   // Auth check
-  if (!API.getToken()) { window.location.href = 'login.html'; return; }
+  if (!API.getToken()) {
+    window.location.replace('login.html');
+    return;
+  }
 
   try {
+    // Validasi sesi ke server
     const res = await API.session();
+
+    if (!res || !res.user) {
+      throw new Error('Data sesi pengguna tidak valid.');
+    }
+
     State.user = res.user;
     State.permissions = res.permissions || {};
     State.session = res;
+
+    // Render navigasi dan identitas
     renderShell();
-    await loadDashboard();
+
+    // FIX: Dashboard sudah terdaftar pada VIEWS.dashboard.
+    // Fungsi loadDashboard() sebelumnya tidak pernah dibuat.
+    await navigateToInitialDashboard();
+
+    // Jalankan polling setelah dashboard berhasil dimuat
     startPolling();
+
   } catch (err) {
-    API.clearToken();
-    window.location.href = 'login.html?expired=1';
+
+    console.error('[DP3 INIT ERROR]', err);
+
+    // Jangan menghapus token akibat gangguan jaringan.
+    // Penghapusan token hanya dilakukan oleh API saat menerima
+    // respons SESSION_EXPIRED / HTTP API code 401.
+
+    const message = String(err.message || '');
+
+    if (
+      message.includes('Sesi telah berakhir') ||
+      message.includes('SESSION_EXPIRED')
+    ) {
+      API.clearToken();
+      window.location.replace('login.html?expired=1');
+      return;
+    }
+
+    const main = document.getElementById('mainContent');
+
+    if (main) {
+      main.innerHTML = errorState(
+        'Gagal memuat aplikasi: ' + message
+      );
+    }
   }
 })();
+
+/* Dashboard awal */
+async function navigateToInitialDashboard() {
+  State.currentView = 'dashboard';
+
+  document.querySelectorAll('#mainNav a').forEach(a => {
+    a.classList.toggle('active', a.dataset.view === 'dashboard');
+  });
+
+  document.getElementById('breadcrumb').innerHTML =
+    '<strong>Dashboard</strong>';
+
+  await VIEWS.dashboard();
+}
+
 
 /* ============= SHELL ============= */
 function renderShell() {
