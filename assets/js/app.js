@@ -213,7 +213,9 @@ VIEWS.dashboard = async function() {
     } else {
       const dp3 = await API.listDP3({});
       const mine = dp3.dp3 || [];
-      const pending = mine.filter(d => d.status_workflow.startsWith('WAITING')).length;
+      const pending = mine.filter(d =>
+  String(d.status_workflow || '').startsWith('WAITING')
+).length;
       cards = `
         ${card('Total DP3', mine.length, 'accent')}
         ${card('Menunggu Tindakan', pending, 'warning')}
