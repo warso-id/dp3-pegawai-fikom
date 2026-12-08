@@ -59,7 +59,7 @@
     // Contoh prompt pertama kali
     const saved = localStorage.getItem('dp3_api_url');
     if (!saved) {
-      const url = prompt('Masukkan URL Google Apps Script Web App (https://script.google.com/macros/s/AKfycbwvvA3KHbpMU1DEnrrgBSCgUp_2ItB9Pixs6gTx4je1OcDKDix7j9A59MOECtcyRZah/exec):');
+      const url = prompt('Masukkan URL Google Apps Script Web App (…/exec):');
       if (url) { API.setBaseUrl(url); location.reload(); }
     }
   }
