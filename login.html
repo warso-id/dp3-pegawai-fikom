@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — Sistem Informasi DP3 UPDM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-brand">
+    <span class="badge">Sistem Informasi DP3</span>
+    <h1>Daftar Penilaian<br>Pelaksanaan Pekerjaan</h1>
+    <p>Yayasan Universitas Prof. Dr. Moestopo (Beragama)<br>
+    Platform terintegrasi untuk pengelolaan DP3 pegawai, penilaian kinerja, dan arsip digital.</p>
+  </div>
+  <div class="login-form-wrap">
+    <form class="login-form" id="loginForm" autocomplete="on">
+      <h2>Masuk ke Akun Anda</h2>
+      <p class="sub">Gunakan username, NIK, atau email</p>
+
+      <div class="alert" id="loginAlert"></div>
+
+      <div class="field">
+        <label for="username">Username / NIK / Email</label>
+        <input type="text" id="username" name="username" required autofocus>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+        <button type="button" class="toggle-pwd" id="togglePwd">Lihat</button>
+      </div>
+
+      <div class="row">
+        <label><input type="checkbox" id="remember"> Ingat saya</label>
+        <a href="#" id="forgotLink">Lupa password?</a>
+      </div>
+
+      <button type="submit" class="btn block" id="loginBtn">Masuk</button>
+
+      <div class="footer">
+        <div>Butuh bantuan? Hubungi admin: <a href="mailto:bpys_updm@yahoo.com">bpys_updm@yahoo.com</a></div>
+        <div style="margin-top:8px">Versi 1.0.0 · &copy; Yayasan UPDM (B)</div>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="assets/js/api.js"></script>
+<script>
+(function() {
+  // Set API URL — bisa dikonfigurasi via ?api=URL
+  const params = new URLSearchParams(location.search);
+  if (params.get('api')) API.setBaseUrl(params.get('api'));
+
+  if (!API.BASE) {
+    // Contoh prompt pertama kali
+    const saved = localStorage.getItem('dp3_api_url');
+    if (!saved) {
+      const url = prompt('Masukkan URL Google Apps Script Web App (…/exec):');
+      if (url) { API.setBaseUrl(url); location.reload(); }
+    }
+  }
+
+  if (params.get('expired')) {
+    const a = document.getElementById('loginAlert');
+    a.textContent = 'Sesi berakhir. Silakan masuk kembali.';
+    a.classList.add('show');
+  }
+
+  document.getElementById('togglePwd').addEventListener('click', () => {
+    const p = document.getElementById('password');
+    const btn = document.getElementById('togglePwd');
+    if (p.type === 'password') { p.type = 'text'; btn.textContent = 'Sembunyikan'; }
+    else { p.type = 'password'; btn.textContent = 'Lihat'; }
+  });
+
+  document.getElementById('forgotLink').addEventListener('click', (e) => {
+    e.preventDefault();
+    alert('Silakan hubungi admin di bpys_updm@yahoo.com untuk reset password.');
+  });
+
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const alert = document.getElementById('loginAlert');
+    alert.classList.remove('show');
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true; btn.textContent = 'Memproses...';
+    try {
+      const res = await API.login(
+        document.getElementById('username').value.trim(),
+        document.getElementById('password').value
+      );
+      API.setToken(res.token);
+      localStorage.setItem('dp3_user', JSON.stringify(res.user));
+      if (document.getElementById('remember').checked) {
+        localStorage.setItem('dp3_remember_username', document.getElementById('username').value);
+      }
+      window.location.href = 'app.html';
+    } catch (err) {
+      alert.textContent = err.message || 'Gagal masuk';
+      alert.classList.add('show');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Masuk';
+    }
+  });
+
+  const saved = localStorage.getItem('dp3_remember_username');
+  if (saved) document.getElementById('username').value = saved;
+})();
+</script>
+</body>
+</html>
