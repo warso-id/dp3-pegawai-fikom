@@ -991,25 +991,65 @@ function angkaKeKata(n) {
   return satuan[Math.floor(n / 1000)] + ' Ribu' + (n % 1000 ? ' ' + angkaKeKata(n % 1000) : '');
 }
 
-/* ============= REAL-TIME POLLING ============= */
+
+/* ============= REAL-TIME POLLING — FIXED ============= */
+
+let notificationPollingBusy = false;
+let visibilityHandlerRegistered = false;
+
 function startPolling() {
-  if (State.pollingTimer) clearInterval(State.pollingTimer);
+
+  if (State.pollingTimer) {
+    clearInterval(State.pollingTimer);
+    State.pollingTimer = null;
+  }
+
   State.pollingTimer = setInterval(async () => {
-    if (document.hidden) return;
+
+    if (document.hidden || notificationPollingBusy) return;
+
+    notificationPollingBusy = true;
+
     try {
-      // Update notifications
       const res = await API.listNotifications();
+
       State.notifications = res.notifications || [];
-      const unread = State.notifications.filter(n => !n.is_read).length;
+
+      const unread = State.notifications.filter(
+        n => !n.is_read
+      ).length;
+
       const dot = document.getElementById('notifDot');
-      if (dot) dot.style.display = unread > 0 ? 'block' : 'none';
-    } catch (_) {}
+
+      if (dot) {
+        dot.style.display = unread > 0 ? 'block' : 'none';
+      }
+
+    } catch (err) {
+      // Gangguan polling tidak boleh menghentikan aplikasi.
+      console.warn('[DP3 POLLING]', err.message);
+
+    } finally {
+      notificationPollingBusy = false;
+    }
+
   }, 8000);
 
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && State.currentView) refreshView();
-  });
+  // Hindari pemasangan event listener berulang.
+  if (!visibilityHandlerRegistered) {
+
+    document.addEventListener('visibilitychange', () => {
+
+      if (!document.hidden && State.user) {
+        refreshView();
+      }
+
+    });
+
+    visibilityHandlerRegistered = true;
+  }
 }
+
 
 /* ============= TOPBAR ACTIONS ============= */
 document.getElementById('collapseBtn').addEventListener('click', () => {
