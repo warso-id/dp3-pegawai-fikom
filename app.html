@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Sistem Informasi DP3 — UPDM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/print.css">
+</head>
+<body>
+<div class="app-shell" id="appShell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">DP3</div>
+      <div class="text">
+        <strong>Sistem DP3</strong>
+        <small>UPDM (B)</small>
+      </div>
+    </div>
+    <div class="user-block" id="userBlock">
+      <div class="avatar" id="userAvatar">?</div>
+      <div class="info">
+        <strong id="userNama">-</strong>
+        <small id="userRole">-</small>
+      </div>
+    </div>
+    <nav id="mainNav"></nav>
+  </aside>
+
+  <header class="topbar">
+    <button class="collapse-btn" id="collapseBtn" title="Toggle sidebar">☰</button>
+    <div class="breadcrumb" id="breadcrumb">Dashboard</div>
+    <div class="actions">
+      <button class="icon-btn" id="themeToggle" title="Ubah tema">🌓</button>
+      <button class="icon-btn" id="notifBtn" title="Notifikasi">
+        🔔<span class="dot" id="notifDot" style="display:none"></span>
+      </button>
+      <button class="btn sm secondary" id="logoutBtn">Keluar</button>
+    </div>
+  </header>
+
+  <main class="main" id="mainContent">
+    <div class="loading-skeleton" style="height:120px;margin-bottom:16px"></div>
+    <div class="loading-skeleton" style="height:400px"></div>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal wide" id="modalBox">
+    <div class="modal-header">
+      <h3 id="modalTitle">Formulir</h3>
+      <button class="close" id="modalClose">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="assets/js/api.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
